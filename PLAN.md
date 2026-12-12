@@ -35,12 +35,12 @@ All seven drafted. Files are in `content/5.2-containerise-and-deploy/`.
 
 | # | Lesson | Source | Action | Notes |
 |---|---|---|---|---|
-| 1 | CI/CD with GitHub Actions | DJ `_cloud-track/docker-and-cicd/4-cicd-pipeline`, CC 3.1 | Merge | Test, build, push image, deploy over SSH, verify with `/api/health/`. Same for every project. |
-| 2 | Rollback and failed releases | CC 3.1 | Trim | |
-| 3 | Observability and scaling basics | CC 4.1–4.3 | Trim heavily | Logs, health checks, one bottleneck and one fix. Produces record #5. |
-| 4 | Defending an architecture | CC 3.3, 4.6 | Trim | Diagram and trade-offs. |
-| 5 | Debugging production | DJ 5.7 `1-debugging`, `2-debugging` | Trim | Optional: reading container logs and common failures. |
-| 6 | Demo day and defence | brief | New | Each learner demos one flow for each of two roles and defends their own architecture. |
+| 1 | CI/CD with GitHub Actions | DJ `_cloud-track/docker-and-cicd/4-cicd-pipeline`, CC 3.1 | Merge | Test, build, push image, deploy over SSH, verify with `/api/health/`. Same for every project. Drafted. |
+| 2 | Rollback and failed releases | CC 3.1 | Trim | Drafted. Auto rollback, rollback workflow, expand/contract, runbook, two drills. |
+| 3 | Observability and scaling basics | CC 4.1–4.3 | Trim heavily | Logs, health checks, one bottleneck and one fix. Produces record #5. Drafted. |
+| 4 | Defending an architecture | CC 3.3, 4.6 | Trim | Diagram and trade-offs. Drafted, plus `brief/defence-template.md`. |
+| 5 | Debugging production | DJ 5.7 `1-debugging`, `2-debugging` | Trim | Optional: reading container logs and common failures. Drafted (path-walk method and a five-fault lab). |
+| 6 | Demo day and defence | brief | New | Each learner demos one flow for each of two roles and defends their own architecture. Drafted. |
 
 ## Gaps filled inside the 5.1 lessons
 These were required by the Milestone 1 rubric but had no lesson of their own, so they live inside existing ones:
@@ -63,6 +63,22 @@ Docker's daemon was not running when this was drafted, so these have **not** bee
 - `scripts/backup.sh` (syntax-checked only) and the restore drill
 
 What *was* verified: all three Compose layering modes with `docker compose config`, the required-variable guard, `django-storages` option names and signed-URL output against django-storages 1.14.6, and Python syntax of every code block.
+
+## Week 3 design decisions
+- **Registry:** GHCR with the job's `GITHUB_TOKEN`, not Docker Hub. No extra account or long-lived registry secret.
+- **Deploy logic lives in `scripts/deploy.sh` on the server**, called over SSH, so it is versioned, testable and usable by hand. Workflows stay thin.
+- **Version-aware health check:** `/api/health/` reports `version` (the commit SHA via `APP_VERSION`), because an old container also answers 200. Week 1's health view is extended in week 3 lesson 1, not edited in week 1.
+- **Prod Compose runs images only** (`build: !reset null`), `IMAGE_TAG` defaults to `unset` so read-only compose commands work without a tag.
+- **Rollback** is the same `release` function with the previous SHA. Recreate strategy, so there is downtime; the lessons say so and ask learners to defend it.
+- **CI-only SSH key**, environment secrets, per-job `permissions`, inputs through `env:` to avoid script injection.
+
+## Week 3 not verified
+- The workflows have been linted with `actionlint` but **never run on GitHub**. Action major versions were checked with `gh api` on the drafting date and will drift.
+- `scripts/deploy.sh` was tested against stubbed `docker`/`git`/`curl` (10 scenarios, all passing), not against a real server, registry or SSH session.
+- GHCR login from the server, the SSH key and known_hosts flow, and GitHub plan limits on branch protection and required reviewers.
+- The k6 load script, `gunicorn.conf.py` on Linux, and the NGINX `X-Request-ID` / `log_format` additions (`nginx -t` not run).
+- `docker compose config` was run on the images-only `compose.prod.yaml`; the `x-logging` version was checked earlier in the scratch copy.
+- The request-ID middleware and `LOGGING` config were run through Django's real test client and work.
 
 ## Stretch modules (optional)
 - Live updates: from DJ 5.4 `1-django-channels-websockets`.

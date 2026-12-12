@@ -6,7 +6,7 @@ Official curriculum for the capstone module in the Software Engineering Program.
 - **Course objective:** Learners can design, build, deploy and defend a production-style full-stack application of their own choosing, and justify each infrastructure choice with their project's requirements and cost.
 - **Skills:** Django REST Framework, React + Vite, Celery, Redis, PostgreSQL, Docker, Docker Compose, NGINX, Let's Encrypt, S3 or R2, GitHub Actions, health checks and logging.
 - **Prerequisites:** Django course weeks 1–4 (ORM, auth and RBAC, DRF, testing), basic React, Git and GitHub, and the command line.
-- **Before week 1:** accounts for GitHub, Docker Hub, AWS (MFA and billing alert) and Cloudflare; a registrar account and budget for a cheap domain; a VPS provider confirmed with costs communicated up front; Docker, Git and Node installed.
+- **Before week 1:** accounts for GitHub (images are stored in its registry, GHCR), AWS (MFA and billing alert) and Cloudflare; a registrar account and budget for a cheap domain; a VPS provider confirmed with costs communicated up front; Docker, Git and Node installed.
 
 The capstone brief and required capabilities are in [`brief/capstone-brief.md`](brief/capstone-brief.md), and the proposal form is [`brief/proposal-template.md`](brief/proposal-template.md). The lesson-by-lesson source map is in [`PLAN.md`](PLAN.md).
 
