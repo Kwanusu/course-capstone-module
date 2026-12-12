@@ -19,15 +19,17 @@ Learners build from scratch, each on a project of their own choosing. There is n
 
 ## 5.2 Containerise and deploy
 
+All seven drafted. Files are in `content/5.2-containerise-and-deploy/`.
+
 | # | Lesson | Source | Action | Notes |
 |---|---|---|---|---|
-| 1 | Where should your project run? (decision record) | CC 1.2 | Trim | VPS vs managed vs serverless, and cost drivers, judged against the learner's own traffic and needs. Produces decision record #2. |
-| 2 | Dockerising Django and building the React app | DJ `_cloud-track/docker-and-cicd` 1–2, CC 2.2 | Merge | Multi-stage build: Node builds React, NGINX serves it. |
-| 3 | Compose: nginx, backend, postgres, redis, worker | DJ `3-docker-compose`, CC 2.3 | Merge | Volumes, env files, service names. |
-| 4 | Managed Postgres and object storage | CC 1.3, 1.4 | Trim | RDS or container with backups; S3/R2 via `django-storages`. Produces records #3 and #4. |
-| 5 | VPS, SSH, firewall | CC 2.1 | Trim | |
-| 6 | Domain, DNS, NGINX and HTTPS | CC 2.4, 2.5 | Merge | NGINX config: static React, `/api` proxy, SPA fallback. Let's Encrypt. Cloudflare DNS. |
-| 7 | Milestone 2 challenge | brief | New | Live URL; files in object storage. |
+| 1 | Where should your project run? (decision record #2) | CC 1.2 | Trim | The capstone fixes one VPS and Compose. The lesson asks learners to justify that for their project, size it by counting processes, and estimate cost with dated prices. Introduces the decision-record template (`brief/decision-record-template.md`, same fields as the CC course). |
+| 2 | Dockerising Django and building React | DJ `_cloud-track/docker-and-cicd` 1–2, CC 2.2 | Merge | Backend image plus a three-target multi-stage frontend image (`build`, `web-local`, `web-prod`). WhiteNoise serves Django static files so NGINX needs no shared volume. |
+| 3 | Docker Compose: the full stack | DJ `3-docker-compose`, CC 2.3 | Merge | Three-file layering: `compose.yaml` (shared), `compose.override.yaml` (dev, auto-loaded), `compose.prod.yaml` (server). Health-gated start order, service-name networking, volumes. |
+| 4 | Production database and object storage (records #3, #4) | CC 1.3, 1.4 | Trim | RPO/RTO, `pg_dump` backups copied off-server, restore drill, private bucket, least privilege, signed URLs, the `FILE_STORAGE` guard. |
+| 5 | The server, SSH and the firewall | CC 2.1 | Trim | Provider-agnostic. Deploy user, SSH hardening, two firewalls, the Docker-bypasses-ufw trap, Docker install, read-only deploy key. |
+| 6 | Domain, DNS, NGINX and HTTPS | CC 2.4, 2.5 | Merge | Cloudflare DNS (proxy off first), production NGINX, staging-then-real Let's Encrypt via `jonasal/nginx-certbot`, Django behind a proxy, `COMPOSE_FILE` to select the prod stack. |
+| 7 | Milestone 2 challenge | brief | New | Live URL; files in object storage. Self-check against the M2 rubric. |
 
 ## 5.3 Automate and present
 
@@ -45,6 +47,22 @@ These were required by the Milestone 1 rubric but had no lesson of their own, so
 - **Postgres and Redis locally** (a `compose.yaml` with only those two services, Django and Vite on the host): lesson 1. Week 2 extends the same file.
 - **Env-driven settings, `.env.example`, secrets hygiene:** lesson 1.
 - **File upload validation and the dev/S3 storage switch:** lesson 2, section 8. Week 2 lesson 4 wires the real bucket.
+
+## Week 2 design decisions
+- **Static files:** WhiteNoise inside Django, not a shared volume with NGINX. One fewer moving part, and admin CSS just works.
+- **Migrations** run in the backend's start command, not the image entrypoint, so the worker (same image) never migrates. Races between several backend replicas are noted as a known limit. Week 3 returns to this.
+- **Selecting the prod stack on the server:** `COMPOSE_FILE` in the server's `.env`, so plain `docker compose` can't pick up the dev override by accident.
+- **Cost:** no prices anywhere. Learners copy dated prices from provider pages, as in the CC course.
+
+## Week 2 not verified
+Docker's daemon was not running when this was drafted, so these have **not** been run end to end and need a real pass on a spare server and domain before the cohort uses them:
+- Image builds (`backend`, and the `build`, `web-local`, `web-prod` frontend targets)
+- The NGINX configs (checked only for brace balance, not with `nginx -t`)
+- The `jonasal/nginx-certbot` behaviour: cert name from the path, the staging-to-production switch (lesson 6 tells learners to remove the `letsencrypt` volume), and whether its bundled port-80 server coexists with our config
+- Server steps in lessons 5 and 6 (SSH drop-in precedence, ufw, Docker install, deploy key)
+- `scripts/backup.sh` (syntax-checked only) and the restore drill
+
+What *was* verified: all three Compose layering modes with `docker compose config`, the required-variable guard, `django-storages` option names and signed-URL output against django-storages 1.14.6, and Python syntax of every code block.
 
 ## Stretch modules (optional)
 - Live updates: from DJ 5.4 `1-django-channels-websockets`.

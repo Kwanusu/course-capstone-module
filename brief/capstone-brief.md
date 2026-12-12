@@ -75,7 +75,7 @@ You may add any endpoints and features you like. You may not drop a requirement.
 1. Approved project proposal.
 2. Public URL and repository.
 3. `README.md` with what the product does, setup, architecture diagram and environment variable reference.
-4. Decision records for: auth approach, compute/hosting, database hosting, file storage, and one scaling or caching choice. Each names the alternatives and the cost, and is judged against **your project's** needs and traffic.
+4. Decision records for: auth approach, compute/hosting, database hosting, file storage, and one scaling or caching choice. Each names the alternatives and the cost, and is judged against **your project's** needs and traffic. Use [`decision-record-template.md`](decision-record-template.md).
 5. A short recorded or live demo covering one flow for each of two different roles.
 6. A written defence of the architecture (see [`rubrics/final-defence.md`](../rubrics/final-defence.md)).
 

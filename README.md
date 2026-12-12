@@ -48,7 +48,7 @@ Live updates with WebSockets.
 
 ## Repository layout
 ```
-brief/      capstone brief and proposal template
+brief/      capstone brief, proposal template, decision record template
 content/    lessons per week
 rubrics/    milestone and defence rubrics
 PLAN.md     lesson map and sources
