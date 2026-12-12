@@ -12,9 +12,9 @@ Learners build from scratch, each on a project of their own choosing. There is n
 |---|---|---|---|---|
 | 1 | Planning your project: proposal, stories, data model, API contract | brief | New | Short. Learners finish the proposal (approved by instructor), then produce an ERD and endpoint list. Includes scoping and what to cut. |
 | 2 | Django API checkpoint: roles and permissions | DJ 2.4, 3.1, 3.4 | New (recap) | Checklist and gotchas, not re-teaching. Points back to earlier lessons. |
-| 3 | React + Vite + API client | DJ 5.5 `1-react-vite-integration` | Trim, then extend | Existing lesson is thin. Add: router, auth state, API client wrapper, protected routes, `.env` handling, dev proxy to Django. |
+| 3 | React + Vite + API client | DJ 3.4 `2-react-vite-integration` | Trim, then extend | Existing lesson is thin. Add: router, auth state, API client wrapper, protected routes, `.env` handling, dev proxy to Django. **Drafted.** Replaces the source's CORS approach with a Vite proxy to match the one-origin NGINX deployment. |
 | 4 | Background tasks with Celery + Redis | DJ `_cloud-track/celery` | Copy | Reframe around a task triggered by a domain event (email is the demo, but import, report or image processing are equally valid). |
-| 5 | Caching the dashboard | DJ 2.1 `10-caching-strategies` | Trim | Cache one read-heavy endpoint and invalidate it on change. Dashboard is the demo only. |
+| 5 | Caching a read-heavy endpoint | DJ 2.1 `10-caching-strategies` | Trim | Cache one read-heavy endpoint and invalidate it on change. Dashboard is the demo only. **Drafted.** The source stops at local memory and defers Redis here, so this lesson adds the Redis backend, key scoping, `on_commit` invalidation and fail-open behaviour. |
 | 6 | Milestone 1 challenge | brief | New | Required capabilities 1–8 working locally, checked against the learner's proposal. |
 
 ## 5.2 Containerise and deploy
@@ -40,6 +40,12 @@ Learners build from scratch, each on a project of their own choosing. There is n
 | 5 | Debugging production | DJ 5.7 `1-debugging`, `2-debugging` | Trim | Optional: reading container logs and common failures. |
 | 6 | Demo day and defence | brief | New | Each learner demos one flow for each of two roles and defends their own architecture. |
 
+## Gaps filled inside the 5.1 lessons
+These were required by the Milestone 1 rubric but had no lesson of their own, so they live inside existing ones:
+- **Postgres and Redis locally** (a `compose.yaml` with only those two services, Django and Vite on the host): lesson 1. Week 2 extends the same file.
+- **Env-driven settings, `.env.example`, secrets hygiene:** lesson 1.
+- **File upload validation and the dev/S3 storage switch:** lesson 2, section 8. Week 2 lesson 4 wires the real bucket.
+
 ## Stretch modules (optional)
 - Live updates: from DJ 5.4 `1-django-channels-websockets`.
 
@@ -47,7 +53,7 @@ Learners build from scratch, each on a project of their own choosing. There is n
 Serverless in depth (CC 3.2), most of 4.x system-design theory, CC take-homes and hands-on exercises 2.6 and 4.8, AWS Elastic Beanstalk, Render deployment (DJ 4.4 lesson 6). RAG and AI features belong to the Django course, not the capstone.
 
 ## Open items
-- DJ 5.5 is a one-lesson, one-challenge module. The React lesson (5.1 #3) is the biggest new writing job after 5.2.
+- The React lesson source is DJ 3.4 (`2-react-vite-integration`), not 5.5 as first noted. It uses CORS and WhiteNoise, which the capstone deliberately doesn't.
 - Check DJ 4.4's Render lesson and the CC course's lms/ layout for conventions to match.
 - Decide whether rubrics follow the DJ one-file-per-challenge layout or one per milestone (proposed: one per milestone, plus a final defence rubric). Rubrics must score against the required-capabilities list, not domain features, so they work for any project.
 - Instructor capacity: proposals need a quick approval turnaround in the first days. Consider a proposal review slot on day 1 and a shortlist of pre-approved ideas for learners who are stuck.
